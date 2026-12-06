@@ -1,0 +1,25 @@
+Constellation: 24 satellites, 6 planes, 60 deg, 500 km; night-time only, elevation > 20 deg, day 340
+Fibre: trusted node every 80 km, 204 Gbit/day per hop
+
+City pairs: 136 total, 57 between different landmasses (fibre impossible)
+Satellite key per pair per day: median 43.8 Mbit, min 19.7 Mbit (Istanbul - Sao Paulo)
+Fibre chains on the same landmass: 4 - 204 trusted nodes per pair
+
+City            dark contact    key with network
+Islamabad             111 min           78.9 Mbit/day
+Lahore                106 min           74.7 Mbit/day
+Karachi                98 min           68.0 Mbit/day
+Delhi                 101 min           72.9 Mbit/day
+Dubai                 100 min           68.6 Mbit/day
+Istanbul              145 min          112.4 Mbit/day
+Moscow                293 min          272.0 Mbit/day
+Paris                 205 min          156.1 Mbit/day
+London                269 min          197.1 Mbit/day
+Beijing               139 min          108.0 Mbit/day
+Singapore              87 min           59.4 Mbit/day
+Nairobi                84 min           59.4 Mbit/day
+Johannesburg           66 min           46.0 Mbit/day
+Tokyo                 126 min           90.5 Mbit/day
+Sydney                 77 min           52.9 Mbit/day
+New York              143 min          109.4 Mbit/day
+Sao Paulo              66 min           44.7 Mbit/day
