@@ -1,41 +1,57 @@
 # Global QKD Network Planner
 
-Plan a **worldwide quantum key distribution (QKD) network**: should two cities be linked by a **satellite constellation** or by a **terrestrial fibre chain with trusted nodes**?
+This project plans a worldwide quantum key distribution (QKD) network. For each pair of cities, it compares two options: a constellation of quantum satellites, or a fibre chain with a trusted node every 80 km.
 
-The planner flies a constellation of LEO quantum satellites over 17 world cities for a full day, including Islamabad, Lahore and Karachi. It uses only the hours when each city is in darkness, and runs a finite-key security analysis on every city–satellite link. It then compares the result with fibre QKD chains that need a trusted node every 80 km.
+The planner simulates a satellite constellation over 17 cities for 24 hours, including Islamabad, Lahore and Karachi. It uses only the hours of darkness at each city and applies a finite-key security analysis to every city–satellite link.
 
-## Key results
+![Satellite versus fibre](docs/images/overview.svg)
 
-![Constellation](results/constellation_map.png)
+## What it does
 
-24 satellites in a 60°, 500 km Walker constellation (6 planes), 6 December, night-time only, elevation above 20°.
+1. Simulates a Walker constellation of low-orbit satellites for one day.
+2. Finds every pass over each city at night above 20° elevation.
+3. Calculates the secure key for each city–satellite link.
+4. Calculates the key between every pair of cities through the satellites.
+5. Compares the result with a fibre chain of trusted nodes.
 
-**1. Fibre gives far more key, but only over land and only by trusting many nodes.**
+## Results
 
-![Key matrix](results/key_matrix.png)
+Settings: 24 satellites in 6 planes, 60° inclination, 500 km altitude, 6 December, night only.
 
-| City pair | Distance | Satellite key/day | Fibre key/day | Fibre trusted nodes |
+**Figure 1.** The constellation and the 17 cities.
+
+![Constellation map](results/constellation_map.png)
+
+### 1. Fibre gives more key, but only over land and with many trusted nodes
+
+| City pair | Distance | Satellite key per day | Fibre key per day | Fibre trusted nodes |
 |---|---|---|---|---|
 | Islamabad – Lahore | 266 km | 67 Mbit | 204 Gbit | 4 |
 | Islamabad – Karachi | 1,142 km | 49 Mbit | 204 Gbit | 19 |
 | Islamabad – Beijing | 3,883 km | 62 Mbit | 204 Gbit | 67 |
 | Islamabad – London | 6,035 km | 60 Mbit | 204 Gbit | 105 |
-| Islamabad – New York | 11,081 km | 65 Mbit | not possible | - |
-| London – New York | 5,570 km | 93 Mbit | not possible | - |
-| Tokyo – Sao Paulo | 18,535 km | 32 Mbit | not possible | - |
+| Islamabad – New York | 11,081 km | 65 Mbit | not possible | – |
+| London – New York | 5,570 km | 93 Mbit | not possible | – |
+| Tokyo – Sao Paulo | 18,535 km | 32 Mbit | not possible | – |
 
-- **57 of the 136 city pairs** are on different landmasses. Oceans can't host trusted nodes, so **only satellites** can connect them.
-- A fibre chain gives ~1000× more key, but every trusted node handles the key in the clear and must be physically secured. Islamabad to London needs **105 trusted nodes**; the satellite route needs **one: the satellite itself**.
+- 57 of the 136 city pairs are on different continents. Trusted nodes cannot be placed in the ocean, so only satellites can connect these pairs.
+- Fibre gives about 1,000 times more key, but every trusted node can read the key and must be guarded. Islamabad to London needs 105 trusted nodes by fibre and one (the satellite) by satellite.
 
-![Fibre vs satellite](results/fiber_vs_satellite.png)
+**Figure 2.** Secure key per day for every pair of cities.
 
-**2. Satellite key barely depends on distance.** Two cities 300 km apart and two cities 18,000 km apart get similar daily keys (20–190 Mbit), because the satellite carries the key around the world.
+![Key matrix](results/key_matrix.png)
 
-**3. Constellation size and season.**
+**Figure 3.** Satellite key and fibre key against distance.
 
-![Constellation sweep](results/constellation_sweep.png)
+![Fibre versus satellite](results/fiber_vs_satellite.png)
 
-| Satellites | Median pair key/day | Worst pair key/day | Pairs with ≥ 1 Mbit/day |
+### 2. Satellite key does not depend much on distance
+
+Cities 300 km apart and cities 18,000 km apart receive similar daily keys (20 to 190 Mbit), because the satellite carries the key around the world.
+
+### 3. Number of satellites and season
+
+| Satellites | Median key per pair per day | Lowest key per pair per day | Pairs with at least 1 Mbit per day |
 |---|---|---|---|
 | 1 | 1.3 Mbit | 0.39 Mbit | 57 % |
 | 4 | 9.8 Mbit | 1.6 Mbit | 100 % |
@@ -44,62 +60,67 @@ The planner flies a constellation of LEO quantum satellites over 17 world cities
 | 24 | 43.8 Mbit | 19.7 Mbit | 100 % |
 | 48 | 88.4 Mbit | 35.2 Mbit | 100 % |
 
-- **Even 4 satellites** give every city pair at least 1 Mbit of secure key per day
-- **Seasons matter**, because QKD only works in darkness. In June, Moscow gets **no key at all**: at 56°N the Sun never drops 12° below the horizon ("white nights"). In December the same city gets the most key of all. Cities near the equator (Singapore, Nairobi) get the same key all year.
+**Figure 4.** Key against constellation size, and key per city in June and December.
 
-## How it works
+![Constellation sweep](results/constellation_sweep.png)
 
-**Constellation.** Walker-delta constellation (satellites / planes / phasing), circular orbits, two-body motion, rotating spherical Earth, 10 s time steps over 24 hours.
+- Four satellites are enough to give every city pair at least 1 Mbit per day.
+- The season matters because QKD works only in darkness. In June, Moscow (56° N) gets no key, because the Sun never goes 12° below the horizon. In December, Moscow gets the most key of all cities. Cities near the equator, such as Singapore and Nairobi, get the same key all year.
 
-**Visibility.** For each city: elevation and slant range to every satellite, plus the Sun's elevation (approximate solar position for the chosen day). A link is usable when the satellite is above 20° and the Sun is below −12° (nautical twilight).
+## Method
 
-**Satellite link.** The [CubeSat link-budget model](https://github.com/fatima-tu-zahrah/cubesat-qkd-link-budget): 10 cm transmit telescope, 1 µrad pointing jitter, 100 MHz decoy-state BB84, 60 cm ground telescope with SNSPD detectors, full-moon sky background.
+| Part | Model |
+|---|---|
+| Constellation | Walker-delta, circular orbits, rotating Earth, 10 s time steps over 24 hours |
+| Visibility | Satellite above 20° and Sun below −12° |
+| Satellite link | 10 cm transmit telescope, 1 µrad pointing jitter, 100 MHz decoy-state BB84, 60 cm ground telescope with SNSPDs, full-moon sky |
+| Key between two cities | The satellite shares key K<sub>A</sub> with city A and K<sub>B</sub> with city B, then sends K<sub>A</sub> ⊕ K<sub>B</sub>. Key<sub>AB</sub> = Σ<sub>satellites</sub> min(K<sub>A</sub>, K<sub>B</sub>) |
+| Finite key | One day of passes per link forms one block (Lim et al., 2014) |
+| Fibre | Route length 1.4 × distance, a trusted node every 80 km, 0.2 dB/km, 1 GHz decoy-state BB84 with SNSPDs |
 
-**Satellite key between two cities (trusted-node satellite).** The satellite shares a key K<sub>A</sub> with city A and K<sub>B</sub> with city B on different passes, then broadcasts K<sub>A</sub> ⊕ K<sub>B</sub> so B can recover K<sub>A</sub>. Each city–satellite link pools a full day of passes into one block and uses the [finite-key analysis](https://github.com/fatima-tu-zahrah/finite-key-satellite-qkd) (Lim et al. 2014):
-
-key<sub>AB</sub> = Σ<sub>satellites</sub> min(K<sub>A,s</sub>, K<sub>B,s</sub>)
-
-**Fibre link.** Cities on the same landmass are linked by a fibre chain: route length = 1.4 × great-circle distance, a trusted node every 80 km, 0.2 dB/km fibre, 1 GHz decoy-state BB84 with SNSPDs, and a finite key for a day-long block per hop. The chain's key rate is that of one hop, and the number of trusted nodes is the number of hops minus one.
-
-## Run it
+## How to run
 
 ```bash
 pip install -r requirements.txt
-python plan_network.py          # 24-satellite network: map, key matrix, fibre vs satellite
-python constellation_sweep.py   # constellation size and season (takes several minutes)
+python plan_network.py          # 24-satellite network: map, key matrix, fibre comparison
+python constellation_sweep.py   # constellation size and season (several minutes)
 ```
 
-Change cities in `qkdnet/cities.py`, the constellation and hardware in `Scenario` (`qkdnet/planner.py`), and fibre settings in `FiberParams` (`qkdnet/fiber.py`).
+Cities are in `qkdnet/cities.py`. Constellation and hardware settings are in `Scenario` in `qkdnet/planner.py`. Fibre settings are in `FiberParams` in `qkdnet/fiber.py`.
 
-## Project structure
+## Files
 
-```
-qkdnet/
-  cities.py       ground stations and landmasses
-  geometry.py     Walker constellation, Earth rotation, look angles, Sun position
-  budget.py       satellite-to-ground link budget and sky background
-  finite_key.py   Lim et al. finite-key bounds
-  optimize.py     protocol-parameter optimisation
-  fiber.py        fibre trusted-node chains
-  planner.py      satellite keys per city and per city pair, full network plan
-plan_network.py, constellation_sweep.py
-```
+| File | Purpose |
+|---|---|
+| `qkdnet/cities.py` | Cities and continents |
+| `qkdnet/geometry.py` | Constellation, Earth rotation, look angles, Sun position |
+| `qkdnet/budget.py` | Satellite link budget and sky background |
+| `qkdnet/finite_key.py` | Finite-key bounds |
+| `qkdnet/optimize.py` | Protocol-setting optimisation |
+| `qkdnet/fiber.py` | Fibre trusted-node chains |
+| `qkdnet/planner.py` | Keys per city and per city pair |
 
 ## Limitations
 
-- **No clouds.** Optical links need clear sky; real networks need several ground stations per city region for weather diversity
-- Simple orbits: no J2 drift or drag, and the constellation's position relative to the Sun is fixed rather than optimised
-- Assumes the satellite can store keys from many passes and that every pass can be used
-- Fibre: fixed node spacing and route factor; real routes depend on geography and existing cables. The comparison counts trusted nodes but not cost.
-- The satellite itself is a trusted node. Entanglement-based links (see the [entanglement distribution project](https://github.com/fatima-tu-zahrah/satellite-entanglement-distribution)) can remove that trust, but at much lower key rates.
+- No clouds. A real network needs several ground stations per region for bad weather.
+- Simple orbits: no drag or J2 drift.
+- Assumes the satellite can store keys from many passes.
+- Fibre routes use a fixed node spacing. Cost is not compared.
+- The satellite is a trusted node. Entanglement-based links can remove this trust, but give much less key.
+
+## Related projects
+
+- [CubeSat QKD Payload Link Budget Tool](https://github.com/fatima-tu-zahrah/cubesat-qkd-link-budget)
+- [Finite-Key Security Analysis](https://github.com/fatima-tu-zahrah/finite-key-satellite-qkd)
+- [Satellite Entanglement Distribution](https://github.com/fatima-tu-zahrah/satellite-entanglement-distribution)
 
 ## References
 
-- S.-K. Liao et al., *Satellite-relayed intercontinental quantum network*, Phys. Rev. Lett. 120, 030501 (2018)
-- Y.-A. Chen et al., *An integrated space-to-ground quantum communication network over 4,600 kilometres*, Nature 589, 214–219 (2021)
-- C. C. W. Lim et al., *Concise security bounds for practical decoy-state quantum key distribution*, Phys. Rev. A 89, 022307 (2014)
-- J. G. Walker, *Satellite constellations*, J. Br. Interplanet. Soc. 37, 559–571 (1984)
+1. S.-K. Liao et al., *Satellite-relayed intercontinental quantum network*, Phys. Rev. Lett. 120, 030501 (2018).
+2. Y.-A. Chen et al., *An integrated space-to-ground quantum communication network over 4,600 kilometres*, Nature 589, 214–219 (2021).
+3. C. C. W. Lim et al., *Concise security bounds for practical decoy-state quantum key distribution*, Phys. Rev. A 89, 022307 (2014).
+4. J. G. Walker, *Satellite constellations*, J. Br. Interplanet. Soc. 37, 559–571 (1984).
 
 ## Author
 
-Fatima Tu Zahra, Electrical Engineering undergrad
+Fatima Tu Zahra, Electrical Engineering undergraduate, Namal University.
